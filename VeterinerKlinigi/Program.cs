@@ -10,11 +10,30 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
+builder.Services.AddDefaultIdentity<IdentityUser>(options =>
+{
+    // Mail onayı istemiyoruz, kayıt olan direkt giriş yapabilsin
+    options.SignIn.RequireConfirmedAccount = false;
+
+    // Ödev admin şifresini "sau" istiyor; varsayılan kurallar buna izin vermez
+    options.Password.RequiredLength = 3;
+    options.Password.RequireDigit = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredUniqueChars = 1;
+})
+    .AddRoles<IdentityRole>()   // Rol desteği
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// Uygulama açılırken rolleri, admini ve örnek verileri hazırla
+using (var scope = app.Services.CreateScope())
+{
+    await SeedData.BaslatAsync(scope.ServiceProvider);
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
