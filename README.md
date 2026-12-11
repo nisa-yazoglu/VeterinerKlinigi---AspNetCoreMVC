@@ -26,3 +26,6 @@ araÃ§lar sunan bir MCP sunucusu iÃ§erir.
 
 \*\*Teknolojiler:\*\* ASP.NET Core MVC (.NET 10), C#, EF Core, SQLite, ASP.NET Core Identity, REST API, MCP, Bootstrap 5
 
+
+## Durum
+Roller ve admin hesabý tamamlandý; sýrada admin paneli var.
