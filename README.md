@@ -31,3 +31,8 @@ araÃ§lar sunan bir MCP sunucusu iÃ§erir.
 Roller ve admin hesabı tamamlandı; sırada admin paneli var.
 
 Son guncelleme: 12.12.2026
+
+## Durum
+Roller ve admin hesabı tamamlandı; sırada admin paneli var.
+
+Son guncelleme: 14.12.2026
