@@ -15,7 +15,7 @@ ASP.NET Core MVC (.NET 10) ile geliştirilen bu web uygulaması bir veteriner kl
 - **Veteriner hekimler** uzmanlık alanları, verebildikleri hizmetler ve haftalık **müsaitlik saatleri** ile sisteme eklenir.
 - **Hayvan sahipleri** üye olur, birden fazla **evcil hayvan** kaydeder (tür, ırk, doğum tarihi, kilo) ve **aşı kayıtlarını** tutar.
 - Üyeler hayvan, hizmet ve hekim seçerek **randevu alır**. Sistem hekimin müsaitliğini, kliniğin açık olduğu saatleri ve **hizmet süresi dahil** çakışmaları kontrol eder; uygun değilse nedenini söyleyerek uyarır.
-- Randevu **"Bekliyor"** durumunda oluşur; **Admin** ya da **ilgili veteriner** onaylar veya reddeder. Tamamlanan randevu için hekim **muayene notu** girer.
+- Randevu **"Bekliyor"** durumunda oluşur; **Admin** ya da **ilgili veteriner** onaylar veya reddeder. Onaylanan randevu için hekim **muayene notu** girer ve randevu "Tamamlandı" olur.
 - **REST API** üzerinden veteriner listesi, uygun saatler, aşı takvimi, randevular ve hizmet/ciro raporu alınır.
 - Uygulama bir **MCP (Model Context Protocol) sunucusu** içerir. Bir yapay zekâ asistanına "Pamuk'un bir sonraki aşısı ne zaman?" diye sorulduğunda asistan cevabı doğrudan bu uygulamadan alır.
 
@@ -44,9 +44,10 @@ Uygulama ilk açılışta migration'ları kendisi uygular ve rolleri, admin hesa
 
 ### Yetkilendirme
 
-- Controller'lar `[Authorize(Roles = ...)]` ile korunur. Örneğin hizmet, veteriner ve klinik saati yönetimi sadece Admin içindir.
+- Controller'lar `[Authorize(Roles = ...)]` ile korunur. Örneğin hizmet, veteriner ve klinik saati yönetimi sadece Admin içindir. Yetkisi olmayan bir kullanıcı bu sayfalara girmeye çalışırsa "Erişim Engellendi" sayfası açılır.
 - Kayıt bazlı kontroller `Services/ErisimServisi.cs` içinde tek yerde yapılır. Üye sadece kendi hayvanlarını ve randevularını, veteriner sadece kendi randevularını ve bu randevulardaki hayvanları görür.
 - Bir üye adres çubuğunda id'yi değiştirse bile (`/EvcilHayvanlar/Details/5`) başkasına ait kayıt için **404** döner. Kaydın var olup olmadığı da belli olmaz.
+- Giriş, kayıt ve erişim engeli sayfaları Identity'nin hazır sayfaları yerine `Areas/Identity/Pages/Account` altında Türkçe olarak yeniden yazıldı. Ödevde istenmediği için şifre sıfırlama ve hesap ayarları sayfaları kullanılmıyor.
 
 ## 3. Veritabanı Modeli (ER Diyagramı)
 
@@ -155,8 +156,6 @@ Randevu kuralları (müsaitlik, klinik saati, hizmet süresi dahil çakışma, d
 
 ## 5. Ekran Görüntüleri
 
-> Ekran görüntülerini `docs/` klasörüne koyup aşağıdaki satırları güncelleyin.
-
 | Sayfa | Görüntü |
 |---|---|
 | Ana sayfa | ![Ana sayfa](docs/anasayfa.png) |
@@ -169,7 +168,7 @@ Randevu kuralları (müsaitlik, klinik saati, hizmet süresi dahil çakışma, d
 
 ## 6. REST API
 
-Tüm uçlar **entity değil DTO** döndürür (`Models/Dtos/ApiDtolari.cs`). Filtreler **LINQ** ile yapılır. Kimlik doğrulama gereken uçlar tarayıcı oturumu (çerez) ile ya da `Authorization: Bearer <anahtar>` başlığı ile çağrılabilir (anahtar: *Yapay Zekâ Asistanı* sayfası).
+Tüm uçlar **entity değil DTO** döndürür (`Models/Dtos/ApiDtolari.cs`). Filtreler **LINQ** ile yapılır. Kimlik doğrulama gereken uçlar tarayıcı oturumu (çerez) ile ya da `Authorization: Bearer <anahtar>` başlığı ile çağrılabilir (anahtar: *Yapay Zeka Asistanı* sayfası).
 
 | Metot | Uç | Açıklama | Yetki | Durum kodları |
 |---|---|---|---|---|
@@ -217,7 +216,9 @@ Content-Type: application/json
 }
 ```
 
-> Kendi denemenizin istek ve cevabını (Postman, tarayıcı veya `curl` ekran görüntüsü) buraya ekleyin: `![API](docs/api-ornek.png)`
+**Tarayıcıdan deneme:**
+
+![API isteği](docs/api-ornek.png)
 
 ## 7. MCP (Model Context Protocol) Sunucusu
 
@@ -231,7 +232,7 @@ Uç adresi: `http://localhost:<port>/mcp` (Streamable HTTP). Resmî `ModelContex
 
 **Güvenlik:**
 
-- `/mcp` ucu `RequireAuthorization` ile korunur. İstemci, kullanıcının sitedeki *Yapay Zekâ Asistanı* sayfasında oluşturduğu kişisel anahtarı `Authorization: Bearer ...` başlığıyla gönderir (`Auth/McpAnahtarDogrulayici.cs`).
+- `/mcp` ucu `RequireAuthorization` ile korunur. İstemci, kullanıcının sitedeki *Yapay Zeka Asistanı* sayfasında oluşturduğu kişisel anahtarı `Authorization: Bearer ...` başlığıyla gönderir (`Auth/McpAnahtarDogrulayici.cs`).
 - Araçlar giriş yapan kullanıcıyı `ClaimsPrincipal` parametresiyle alır ve **sadece o kullanıcının** hayvanlarını ve randevularını kullanır.
 - MCP araçları MVC sayfaları ve REST API ile **aynı servis katmanını** kullanır (`Mcp/KlinikAraclari.cs` → `RandevuServisi`, `AsiServisi`).
 
@@ -241,4 +242,6 @@ npx @modelcontextprotocol/inspector
 ```
 Transport: Streamable HTTP · URL: `http://localhost:<port>/mcp` · Header: `Authorization: Bearer <anahtar>` → *Connect* → *List Tools* → `asi_takvimi` (hayvanAdi = Pamuk).
 
-> MCP istemcisinden araç çağrısının ekran görüntüsü: `![MCP](docs/mcp-inspector.png)`
+**MCP Inspector'dan araç çağrısı:**
+
+![MCP Inspector](docs/mcp-inspector.png)
