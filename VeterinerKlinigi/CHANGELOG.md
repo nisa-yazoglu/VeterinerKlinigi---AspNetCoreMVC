@@ -1,3 +1,4 @@
 ﻿- 13.12.2026: kayıt ol bölümü eklendi
 - 15.12.2026: giriş ve kayıt sayfaları güncelleme
 - 16.12.2026: ana sayfada görsel değişiklikler
+- 17.12.2026: kayıt olma sayfası güncelleme
