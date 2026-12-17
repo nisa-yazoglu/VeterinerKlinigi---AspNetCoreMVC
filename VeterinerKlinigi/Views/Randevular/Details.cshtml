@@ -1,0 +1,102 @@
+@model Randevu
+@{
+    ViewData["Title"] = $"Randevu #{Model.Id}";
+    var yonetebilir = (bool)(ViewBag.Yonetebilir ?? false);
+    var sahibiMi = (bool)(ViewBag.SahibiMi ?? false);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Randevu #@Model.Id
+        <span class="badge text-bg-@(GorunumYardimcisi.DurumRenk(Model.Durum)) align-middle">@GorunumYardimcisi.DurumMetni(Model.Durum)</span>
+    </h1>
+    <a class="btn btn-secondary" asp-action="Index">Listeye dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Tarih / saat</dt>
+                    <dd class="col-sm-8">@Model.BaslangicZamani.ToString("dd.MM.yyyy dddd HH:mm") - @Model.BitisZamani.ToString("HH:mm")</dd>
+
+                    <dt class="col-sm-4">Evcil hayvan</dt>
+                    <dd class="col-sm-8"><a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan?.Ad</a> (@Model.EvcilHayvan?.Tur)</dd>
+
+                    @if (!sahibiMi)
+                    {
+                        <dt class="col-sm-4">Sahibi</dt>
+                        <dd class="col-sm-8">@Model.EvcilHayvan?.Sahip?.Email</dd>
+                    }
+
+                    <dt class="col-sm-4">Hizmet</dt>
+                    <dd class="col-sm-8">@Model.Hizmet?.Ad</dd>
+
+                    <dt class="col-sm-4">Süre</dt>
+                    <dd class="col-sm-8">@Model.SureDakika dakika</dd>
+
+                    <dt class="col-sm-4">Ücret</dt>
+                    <dd class="col-sm-8">@Model.Ucret.ToString("0.##") TL</dd>
+
+                    <dt class="col-sm-4">Hekim</dt>
+                    <dd class="col-sm-8">@Model.Veteriner?.AdSoyad</dd>
+
+                    <dt class="col-sm-4">Oluşturulma</dt>
+                    <dd class="col-sm-8">@Model.OlusturulmaZamani.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-body">
+                <h2 class="h5">Muayene notu</h2>
+                @if (string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+                {
+                    <p class="text-muted mb-0">Henüz muayene notu girilmedi.</p>
+                }
+                else
+                {
+                    <p class="mb-0" style="white-space: pre-line;">@Model.MuayeneNotu</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">İşlemler</h2>
+
+                @if (yonetebilir && Model.Durum == RandevuDurumu.Bekliyor)
+                {
+                    <p class="small text-muted">Bu randevu onay bekliyor.</p>
+                    <form class="d-inline" asp-action="Onayla" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="btn btn-success">Onayla</button>
+                    </form>
+                    <form class="d-inline" asp-action="Reddet" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="btn btn-outline-danger">Reddet</button>
+                    </form>
+                }
+
+                @if (yonetebilir && (Model.Durum == RandevuDurumu.Onaylandi || Model.Durum == RandevuDurumu.Tamamlandi))
+                {
+                    <a class="btn btn-primary" asp-action="MuayeneNotu" asp-route-id="@Model.Id">
+                        @(Model.Durum == RandevuDurumu.Tamamlandi ? "Muayene notunu düzenle" : "Muayene notu gir / tamamla")
+                    </a>
+                }
+
+                @if (User.IsInRole(Roller.Admin))
+                {
+                    <hr />
+                    <a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+                    <a class="btn btn-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
+                }
+
+                @if (!yonetebilir && !User.IsInRole(Roller.Admin))
+                {
+                    <p class="text-muted mb-0">Bu randevu için yapılabilecek işlem yok.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

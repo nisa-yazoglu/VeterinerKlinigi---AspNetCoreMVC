@@ -1,0 +1,98 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    var yaklasan = (List<Randevu>)ViewBag.YaklasanRandevular;
+    var musaitlikler = Model.Musaitlikler
+        .OrderBy(m => GorunumYardimcisi.GunSirasi(m.Gun))
+        .ThenBy(m => m.BaslangicSaati)
+        .ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Vet. Hek. @Model.AdSoyad</h1>
+    <div>
+        <a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+        <a class="btn btn-secondary" asp-action="Index">Listeye dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Hekim bilgileri</h2>
+                <dl class="row mb-0">
+                    <dt class="col-5">Telefon</dt><dd class="col-7">@(Model.Telefon ?? "-")</dd>
+                    <dt class="col-5">Giriş hesabı</dt><dd class="col-7">@(Model.Kullanici?.Email ?? "Yok")</dd>
+                    <dt class="col-5">Uzmanlık</dt>
+                    <dd class="col-7">@(string.Join(", ", Model.UzmanlikAlanlari.Select(u => u.Ad)))</dd>
+                    <dt class="col-5">Verdiği hizmetler</dt>
+                    <dd class="col-7">@(string.Join(", ", Model.Hizmetler.Select(h => h.Ad)))</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 mb-0">Müsaitlik saatleri</h2>
+                    <a class="btn btn-sm btn-primary" asp-controller="Musaitlikler" asp-action="Create" asp-route-veterinerId="@Model.Id">
+                        Ekle
+                    </a>
+                </div>
+                <p class="text-muted small">Üyeler sadece bu aralıklara randevu alabilir.</p>
+                <table class="table table-sm table-bordered bg-white align-middle mb-0">
+                    <tbody>
+                        @foreach (var m in musaitlikler)
+                        {
+                            <tr>
+                                <td>@GorunumYardimcisi.GunAdi(m.Gun)</td>
+                                <td>@m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")</td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-warning" asp-controller="Musaitlikler" asp-action="Edit" asp-route-id="@m.Id">Düzenle</a>
+                                    <form class="d-inline" asp-controller="Musaitlikler" asp-action="Delete" asp-route-id="@m.Id" method="post"
+                                          onsubmit="return confirm('Bu çalışma saatini silmek istiyor musunuz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        @if (musaitlikler.Count == 0)
+                        {
+                            <tr><td class="text-muted">Henüz müsaitlik tanımlanmadı; bu hekime randevu alınamaz.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Yaklaşan randevular</h2>
+                @if (yaklasan.Count == 0)
+                {
+                    <p class="text-muted mb-0">Yaklaşan randevu yok.</p>
+                }
+                else
+                {
+                    <table class="table table-sm table-bordered bg-white align-middle mb-0">
+                        <thead class="table-primary"><tr><th>Tarih</th><th>Hayvan</th><th>Hizmet</th><th>Durum</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in yaklasan)
+                            {
+                                <tr>
+                                    <td><a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id">@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</a></td>
+                                    <td>@r.EvcilHayvan?.Ad</td>
+                                    <td>@r.Hizmet?.Ad</td>
+                                    <td><span class="badge text-bg-@(GorunumYardimcisi.DurumRenk(r.Durum))">@GorunumYardimcisi.DurumMetni(r.Durum)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>

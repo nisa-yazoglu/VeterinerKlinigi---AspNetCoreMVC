@@ -30,11 +30,10 @@ public class Randevu
     [Display(Name = "Tarih / Saat")]
     public DateTime BaslangicZamani { get; set; }
 
-    // Randevu alındığı andaki süre ve ücretin kopyası
     [Display(Name = "Süre (dk)")]
     public int SureDakika { get; set; }
 
-    [Display(Name = "Ücret (₺)")]
+    [Display(Name = "Ücret (TL)")]
     public decimal Ucret { get; set; }
 
     public RandevuDurumu Durum { get; set; } = RandevuDurumu.Bekliyor;
@@ -45,6 +44,5 @@ public class Randevu
 
     public DateTime OlusturulmaZamani { get; set; } = DateTime.Now;
 
-    // Veritabanına yazılmaz; çakışma kontrolünde kullanacağız
     public DateTime BitisZamani => BaslangicZamani.AddMinutes(SureDakika);
 }

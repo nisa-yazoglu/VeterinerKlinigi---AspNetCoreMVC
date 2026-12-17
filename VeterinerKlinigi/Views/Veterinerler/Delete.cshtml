@@ -1,0 +1,32 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Veteriner Sil";
+    var randevuSayisi = (int)(ViewBag.RandevuSayisi ?? 0);
+}
+
+<h1 class="h3">Veteriner Sil</h1>
+
+<div class="card" style="max-width: 720px;">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-4">Hekim</dt><dd class="col-sm-8">@Model.AdSoyad</dd>
+            <dt class="col-sm-4">Uzmanlık</dt><dd class="col-sm-8">@(string.Join(", ", Model.UzmanlikAlanlari.Select(u => u.Ad)))</dd>
+            <dt class="col-sm-4">Giriş hesabı</dt><dd class="col-sm-8">@(Model.Kullanici?.Email ?? "Yok")</dd>
+        </dl>
+
+        @if (randevuSayisi > 0)
+        {
+            <div class="alert alert-warning">Bu hekimin <strong>@randevuSayisi</strong> randevusu var. Geçmiş kayıtlar korunmalı olduğu için silinemez.</div>
+            <a class="btn btn-secondary" asp-action="Index">Geri</a>
+        }
+        else
+        {
+            <p>Silmek istediğinize emin misiniz? Müsaitlik saatleri de silinir; giriş hesabı kalır ama Veteriner rolü geri alınır.</p>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger">Evet, sil</button>
+                <a class="btn btn-secondary" asp-action="Index">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>

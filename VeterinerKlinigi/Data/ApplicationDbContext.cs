@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Models;
 
@@ -18,17 +18,16 @@ public class ApplicationDbContext : IdentityDbContext
     public DbSet<EvcilHayvan> EvcilHayvanlar { get; set; } = null!;
     public DbSet<AsiKaydi> AsiKayitlari { get; set; } = null!;
     public DbSet<Randevu> Randevular { get; set; } = null!;
+    public DbSet<KlinikCalismaSaati> KlinikCalismaSaatleri { get; set; } = null!;
+    public DbSet<McpAnahtari> McpAnahtarlari { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        // Identity tablolarının (AspNetUsers vb.) kurulması için şart
         base.OnModelCreating(builder);
 
-        // SQLite decimal'i toplayıp sıralayamıyor; double olarak saklıyoruz
         builder.Entity<Hizmet>().Property(h => h.Ucret).HasConversion<double>();
         builder.Entity<Randevu>().Property(r => r.Ucret).HasConversion<double>();
 
-        // Hizmet veya veteriner silinince geçmiş randevular silinmesin
         builder.Entity<Randevu>()
             .HasOne(r => r.Hizmet).WithMany()
             .HasForeignKey(r => r.HizmetId)
@@ -39,10 +38,22 @@ public class ApplicationDbContext : IdentityDbContext
             .HasForeignKey(r => r.VeterinerId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Veterinerin giriş hesabı silinirse veteriner kaydı dursun
         builder.Entity<Veteriner>()
             .HasOne(v => v.Kullanici).WithMany()
             .HasForeignKey(v => v.KullaniciId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        builder.Entity<KlinikCalismaSaati>()
+            .HasIndex(k => k.Gun)
+            .IsUnique();
+
+        builder.Entity<McpAnahtari>()
+            .HasIndex(a => a.AnahtarOzeti)
+            .IsUnique();
+
+        builder.Entity<McpAnahtari>()
+            .HasOne(a => a.Kullanici).WithMany()
+            .HasForeignKey(a => a.KullaniciId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

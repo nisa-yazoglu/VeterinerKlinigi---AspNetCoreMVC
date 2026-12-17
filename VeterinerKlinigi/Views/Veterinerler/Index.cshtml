@@ -1,0 +1,44 @@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Veterinerler</h1>
+    <a class="btn btn-success" asp-action="Create">+ Yeni Veteriner Ekle</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover bg-white align-middle mb-0">
+                <thead class="table-primary">
+                    <tr><th>Hekim</th><th>Uzmanlık</th><th>Hizmetler</th><th>Giriş hesabı</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">
+                                <a asp-action="Details" asp-route-id="@v.Id">@v.AdSoyad</a>
+                                <div class="small text-muted">@v.Telefon</div>
+                            </td>
+                            <td>@(string.Join(", ", v.UzmanlikAlanlari.Select(u => u.Ad)))</td>
+                            <td class="small">@(string.Join(", ", v.Hizmetler.Select(h => h.Ad)))</td>
+                            <td class="small">@(v.Kullanici?.Email ?? "-")</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-info" asp-action="Details" asp-route-id="@v.Id">Detay ve saatler</a>
+                                <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@v.Id">Düzenle</a>
+                                <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@v.Id">Sil</a>
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-muted">Kayıt bulunamadı.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

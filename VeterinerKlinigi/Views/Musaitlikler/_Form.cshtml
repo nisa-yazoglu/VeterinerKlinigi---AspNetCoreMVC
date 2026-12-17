@@ -1,0 +1,20 @@
+@model Musaitlik
+
+<div class="mb-3">
+    <label asp-for="Gun" class="form-label"></label>
+    <select asp-for="Gun" asp-items="@GorunumYardimcisi.GunListesi()" class="form-select"></select>
+    <span asp-validation-for="Gun" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-6 mb-3">
+        <label asp-for="BaslangicSaati" class="form-label"></label>
+        <input asp-for="BaslangicSaati" class="form-control" />
+        <span asp-validation-for="BaslangicSaati" class="text-danger"></span>
+    </div>
+    <div class="col-6 mb-3">
+        <label asp-for="BitisSaati" class="form-label"></label>
+        <input asp-for="BitisSaati" class="form-control" />
+        <span asp-validation-for="BitisSaati" class="text-danger"></span>
+    </div>
+</div>
+<p class="text-muted small">Aynı gün için birden fazla aralık eklenebilir (ör. 09:00-12:00 ve 13:00-17:00), ama aralıklar çakışamaz.</p>

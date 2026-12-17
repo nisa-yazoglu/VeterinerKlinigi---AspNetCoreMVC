@@ -1,0 +1,74 @@
+@model List<Randevu>
+@{
+    var admin = User.IsInRole(Roller.Admin);
+    var vet = User.IsInRole(Roller.Veteriner);
+    var baslik = admin ? "Tüm Randevular" : "Randevularım";
+    ViewData["Title"] = baslik;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@baslik</h1>
+    @if (User.IsInRole(Roller.Uye))
+    {
+        <a class="btn btn-success" asp-action="Create">+ Randevu Al</a>
+    }
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover bg-white align-middle mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>#</th>
+                        <th>Tarih</th>
+                        <th>Evcil hayvan</th>
+                        @if (admin || vet)
+                        {
+                            <th>Sahibi</th>
+                        }
+                        <th>Hizmet</th>
+                        <th>Hekim</th>
+                        <th class="text-end">Ücret</th>
+                        <th>Durum</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td>@r.Id</td>
+                            <td class="text-nowrap">@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")<div class="small text-muted">@r.SureDakika dk</div></td>
+                            <td>@r.EvcilHayvan?.Ad</td>
+                            @if (admin || vet)
+                            {
+                                <td class="small">@r.EvcilHayvan?.Sahip?.Email</td>
+                            }
+                            <td>@r.Hizmet?.Ad</td>
+                            <td>@r.Veteriner?.AdSoyad</td>
+                            <td class="text-end">@r.Ucret.ToString("0.##") TL</td>
+                            <td><span class="badge text-bg-@(GorunumYardimcisi.DurumRenk(r.Durum))">@GorunumYardimcisi.DurumMetni(r.Durum)</span></td>
+                            <td class="text-end text-nowrap">
+                                @if ((admin || vet) && r.Durum == RandevuDurumu.Bekliyor)
+                                {
+                                    <form class="d-inline" asp-action="Onayla" asp-route-id="@r.Id" asp-route-donus="liste" method="post">
+                                        <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                    </form>
+                                    <form class="d-inline" asp-action="Reddet" asp-route-id="@r.Id" asp-route-donus="liste" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                    </form>
+                                }
+                                <a class="btn btn-sm btn-info" asp-action="Details" asp-route-id="@r.Id">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Count == 0)
+                    {
+                        <tr><td colspan="9" class="text-muted">Randevu bulunamadı.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

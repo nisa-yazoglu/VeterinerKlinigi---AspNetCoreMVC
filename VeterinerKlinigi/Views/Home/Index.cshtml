@@ -1,8 +1,84 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model AnaSayfaViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h2>Hizmetlerimiz</h2>
+<div class="row">
+    @foreach (var h in Model.Hizmetler)
+    {
+        <div class="col-sm-6 col-lg-4">
+            <div class="card hizmet-karti">
+                <div class="card-header bg-primary text-white">@h.Ad</div>
+                <div class="card-body">
+                    <div class="mb-2"><b>Süre:</b> @h.SureDakika dakika</div>
+                    <div class="text-end"><b>Ücret:</b> @h.Ucret.ToString("0.##") TL</div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
+@if (Model.Hizmetler.Count == 0)
+{
+    <p>Henüz hizmet eklenmedi.</p>
+}
+
+<div class="row">
+    <div class="col-md-7">
+        <h2>Çalışma Saatleri</h2>
+        <table class="table table-bordered table-sm bg-white saat-tablosu">
+            <thead class="table-primary">
+                <tr>
+                    <th class="text-center">Gün</th>
+                    <th class="text-end">Saat</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.CalismaSaatleri)
+                {
+                    <tr>
+                        <td class="text-center">@GorunumYardimcisi.GunAdi(s.Gun)</td>
+                        <td class="text-end">@s.AcilisSaati.ToString("HH:mm") - @s.KapanisSaati.ToString("HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <h2>Yapay Zeka Asistanı</h2>
+        <div class="card">
+            <div class="card-body">
+                <p class="card-text">
+                    Claude Desktop veya VS Code gibi bir yapay zeka asistanını hesabınıza bağlayarak
+                    "Pamuk'un bir sonraki aşısı ne zaman?" gibi sorular sorabilir, asistan üzerinden randevu alabilirsiniz.
+                </p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="McpErisim" asp-action="Index">Bağlantı Ayarları</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2>Doktorlarımız</h2>
+<table class="table table-striped table-bordered bg-white w-75">
+    <thead class="table-primary">
+        <tr>
+            <th>Ad Soyad</th>
+            <th class="text-center">Uzmanlık Alanları</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var v in Model.Veterinerler)
+        {
+            <tr>
+                <td>Vet. Hek. @v.AdSoyad</td>
+                <td class="text-center">@(string.Join(", ", v.UzmanlikAlanlari.Select(u => u.Ad)))</td>
+            </tr>
+        }
+    </tbody>
+</table>

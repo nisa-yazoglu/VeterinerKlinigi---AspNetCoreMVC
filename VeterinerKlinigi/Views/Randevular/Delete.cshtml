@@ -1,0 +1,24 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Sil";
+}
+
+<h1 class="h3">Randevu Sil</h1>
+
+<div class="card" style="max-width: 720px;">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-4">Tarih</dt><dd class="col-sm-8">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</dd>
+            <dt class="col-sm-4">Evcil hayvan</dt><dd class="col-sm-8">@Model.EvcilHayvan?.Ad</dd>
+            <dt class="col-sm-4">Hizmet</dt><dd class="col-sm-8">@Model.Hizmet?.Ad</dd>
+            <dt class="col-sm-4">Hekim</dt><dd class="col-sm-8">@Model.Veteriner?.AdSoyad</dd>
+            <dt class="col-sm-4">Durum</dt><dd class="col-sm-8">@GorunumYardimcisi.DurumMetni(Model.Durum)</dd>
+        </dl>
+        <div class="alert alert-warning">Silinen randevu raporlardan da çıkar. Sadece iptal etmek istiyorsanız durumu "İptal Edildi" yapmanız önerilir.</div>
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Evet, sil</button>
+            <a class="btn btn-info" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+        </form>
+    </div>
+</div>

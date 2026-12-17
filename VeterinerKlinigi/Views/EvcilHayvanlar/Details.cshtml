@@ -1,0 +1,135 @@
+@model EvcilHayvanDetayViewModel
+@{
+    var h = Model.Hayvan;
+    ViewData["Title"] = h.Ad;
+    var gecikenIdler = Model.AsiTakvimi.Geciken.Select(a => a.Id).ToHashSet();
+    var yaklasanIdler = Model.AsiTakvimi.Yaklasan.Select(a => a.Id).ToHashSet();
+}
+
+<h1>@h.Ad - Hasta Kartı</h1>
+
+<p>
+    @if (Model.RandevuAlabilirMi)
+    {
+        <a class="btn btn-success" asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@h.Id">Randevu Al</a>
+    }
+    @if (Model.YonetebilirMi)
+    {
+        <a class="btn btn-warning" asp-action="Edit" asp-route-id="@h.Id">Düzenle</a>
+        <a class="btn btn-danger" asp-action="Delete" asp-route-id="@h.Id">Sil</a>
+    }
+    <a class="btn btn-secondary" asp-action="Index">Geri Dön</a>
+</p>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">Bilgiler</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><b>Tür:</b> @h.Tur</li>
+                <li class="list-group-item"><b>Irk:</b> @h.Irk</li>
+                <li class="list-group-item"><b>Doğum Tarihi:</b> @h.DogumTarihi.ToString("dd.MM.yyyy") (@h.YasMetni)</li>
+                <li class="list-group-item"><b>Kilo:</b> @h.Kilo.ToString("0.##") kg</li>
+                @if (!User.IsInRole(Roller.Uye))
+                {
+                    <li class="list-group-item"><b>Sahibi:</b> @h.Sahip?.Email</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <span>Aşı Karnesi</span>
+                <a class="btn btn-sm btn-light" asp-controller="AsiKayitlari" asp-action="Create" asp-route-evcilHayvanId="@h.Id">+ Aşı Ekle</a>
+            </div>
+            <div class="card-body">
+                @foreach (var a in Model.AsiTakvimi.Geciken)
+                {
+                    <div class="alert alert-danger py-2 mb-2">
+                        <b>Dikkat!</b> @a.AsiAdi aşısının tarihi geçti (@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy"))).
+                    </div>
+                }
+                @if (Model.AsiTakvimi.Yaklasan.Count > 0)
+                {
+                    var ilk = Model.AsiTakvimi.Yaklasan[0];
+                    <div class="alert alert-info py-2">
+                        Bir sonraki aşı: <b>@ilk.AsiAdi</b> - @(ilk.SonrakiDozTarihi?.ToString("dd.MM.yyyy"))
+                    </div>
+                }
+
+                <table class="table table-bordered table-sm bg-white mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Aşı Adı</th>
+                            <th>Yapıldığı Tarih</th>
+                            <th>Sonraki Doz</th>
+                            <th>Durum</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.AsiTakvimi.Gecmis)
+                        {
+                            <tr>
+                                <td>@a.AsiAdi</td>
+                                <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                <td>
+                                    @if (gecikenIdler.Contains(a.Id))
+                                    {
+                                        <span class="badge bg-danger">Gecikti</span>
+                                    }
+                                    else if (yaklasanIdler.Contains(a.Id))
+                                    {
+                                        <span class="badge bg-warning text-dark">Sıradaki Doz Bekleniyor</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Yapıldı</span>
+                                    }
+                                </td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-warning" asp-controller="AsiKayitlari" asp-action="Edit" asp-route-id="@a.Id">Düzenle</a>
+                                    <a class="btn btn-sm btn-danger" asp-controller="AsiKayitlari" asp-action="Delete" asp-route-id="@a.Id">Sil</a>
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.AsiTakvimi.Gecmis.Count == 0)
+                        {
+                            <tr><td colspan="5">Aşı kaydı yok.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-primary text-white">Randevu Geçmişi ve Muayene Notları</div>
+            <div class="card-body">
+                <table class="table table-striped table-bordered table-sm bg-white mb-0">
+                    <thead class="table-light">
+                        <tr><th>Tarih</th><th>Hizmet</th><th>Veteriner</th><th>Durum</th><th>Muayene Notu</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Randevular)
+                        {
+                            <tr>
+                                <td><a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id">@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</a></td>
+                                <td>@r.Hizmet?.Ad</td>
+                                <td>@r.Veteriner?.AdSoyad</td>
+                                <td><span class="badge text-bg-@(GorunumYardimcisi.DurumRenk(r.Durum))">@GorunumYardimcisi.DurumMetni(r.Durum)</span></td>
+                                <td>@r.MuayeneNotu</td>
+                            </tr>
+                        }
+                        @if (Model.Randevular.Count == 0)
+                        {
+                            <tr><td colspan="5">Randevu yok.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

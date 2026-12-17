@@ -1,0 +1,34 @@
+@page
+@model VeterinerKlinigi.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h1 class="text-center">Kayıt Ol</h1>
+        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger text-center" role="alert"></div>
+            <div class="mb-3">
+                <label for="Input_Email" class="visually-hidden">E-posta</label>
+                <input asp-for="Input.Email" class="form-control form-control-lg" autocomplete="username" placeholder="E-posta adresinizi girin" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label for="Input_Password" class="visually-hidden">Şifre</label>
+                <input asp-for="Input.Password" class="form-control form-control-lg" autocomplete="new-password" placeholder="Şifre belirleyin (en az 6 karakter)" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label for="Input_ConfirmPassword" class="visually-hidden">Şifre (tekrar)</label>
+                <input asp-for="Input.ConfirmPassword" class="form-control form-control-lg" autocomplete="new-password" placeholder="Şifrenizi tekrar girin" />
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+            </div>
+            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Kayıt Ol</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

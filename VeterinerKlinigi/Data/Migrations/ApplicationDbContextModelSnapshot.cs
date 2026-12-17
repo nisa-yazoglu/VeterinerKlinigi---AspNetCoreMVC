@@ -284,9 +284,6 @@ namespace VeterinerKlinigi.Data.Migrations
                     b.Property<DateTime>("DogumTarihi")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("FotografYolu")
-                        .HasColumnType("TEXT");
-
                     b.Property<string>("Irk")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -335,6 +332,60 @@ namespace VeterinerKlinigi.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Hizmetler");
+                });
+
+            modelBuilder.Entity("VeterinerKlinigi.Models.KlinikCalismaSaati", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("AcilisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Gun")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("KapanisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Gun")
+                        .IsUnique();
+
+                    b.ToTable("KlinikCalismaSaatleri");
+                });
+
+            modelBuilder.Entity("VeterinerKlinigi.Models.McpAnahtari", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AnahtarOzeti")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("KullaniciId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("OlusturulmaZamani")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Onek")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnahtarOzeti")
+                        .IsUnique();
+
+                    b.HasIndex("KullaniciId");
+
+                    b.ToTable("McpAnahtarlari");
                 });
 
             modelBuilder.Entity("VeterinerKlinigi.Models.Musaitlik", b =>
@@ -554,6 +605,17 @@ namespace VeterinerKlinigi.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Sahip");
+                });
+
+            modelBuilder.Entity("VeterinerKlinigi.Models.McpAnahtari", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Kullanici")
+                        .WithMany()
+                        .HasForeignKey("KullaniciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kullanici");
                 });
 
             modelBuilder.Entity("VeterinerKlinigi.Models.Musaitlik", b =>

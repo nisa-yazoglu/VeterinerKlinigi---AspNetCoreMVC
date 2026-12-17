@@ -1,0 +1,67 @@
+@model VeterinerFormViewModel
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Soyad" class="form-label"></label>
+        <input asp-for="Soyad" class="form-control" />
+        <span asp-validation-for="Soyad" class="text-danger"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Telefon" class="form-label"></label>
+    <input asp-for="Telefon" class="form-control" placeholder="05xx xxx xx xx" />
+    <span asp-validation-for="Telefon" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <div class="form-label">Uzmanlık alanları</div>
+    @foreach (var u in Model.Uzmanliklar)
+    {
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="SeciliUzmanlikIdleri" value="@u.Value" id="uz_@(u.Value)" checked="@u.Selected" />
+            <label class="form-check-label" for="uz_@(u.Value)">@u.Text</label>
+        </div>
+    }
+</div>
+
+<div class="mb-3">
+    <div class="form-label">Verebildiği hizmetler</div>
+    @foreach (var h in Model.HizmetSecenekleri)
+    {
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="SeciliHizmetIdleri" value="@h.Value" id="hz_@(h.Value)" checked="@h.Selected" />
+            <label class="form-check-label" for="hz_@(h.Value)">@h.Text</label>
+        </div>
+    }
+    <div class="form-text">Randevu formunda bu hekim sadece seçilen hizmetler için listelenir.</div>
+</div>
+
+<fieldset class="border p-3 mb-3">
+    <legend class="float-none w-auto px-2 fs-6">Giriş hesabı (Veteriner rolü)</legend>
+    @if (Model.HesabiVar)
+    {
+        <input type="hidden" asp-for="HesabiVar" />
+        <p class="mb-0">Bu hekim <strong>@Model.Email</strong> hesabıyla giriş yapıyor.</p>
+    }
+    else
+    {
+        <p class="text-muted small">İsteğe bağlı. Doldurulursa hekim bu bilgilerle giriş yapıp kendi randevularını onaylayabilir ve muayene notu girebilir. E-posta zaten kayıtlıysa o hesaba Veteriner rolü verilir.</p>
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-2">
+                <label asp-for="Sifre" class="form-label"></label>
+                <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Sifre" class="text-danger"></span>
+            </div>
+        </div>
+    }
+</fieldset>

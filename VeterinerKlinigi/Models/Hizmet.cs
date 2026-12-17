@@ -20,9 +20,8 @@ public class Hizmet
     public int SureDakika { get; set; }
 
     [Range(0, 100000, ErrorMessage = "Ücret 0 ile 100.000 arasında olmalıdır.")]
-    [Display(Name = "Ücret (₺)")]
+    [Display(Name = "Ücret (TL)")]
     public decimal Ucret { get; set; }
 
-    // Bu hizmeti verebilen veterinerler (çoka-çok)
     public ICollection<Veteriner> Veterinerler { get; set; } = new List<Veteriner>();
 }

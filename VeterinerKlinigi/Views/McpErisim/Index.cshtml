@@ -1,0 +1,105 @@
+@model McpErisimViewModel
+@{
+    ViewData["Title"] = "MCP Bağlantısı";
+    var anahtarGoster = Model.YeniAnahtar ?? "BURAYA_ANAHTARINIZ";
+}
+
+<h1 class="h3">Yapay Zeka Asistanı (MCP) Bağlantısı</h1>
+<p class="text-muted">
+    Bu uygulama bir <strong>MCP (Model Context Protocol)</strong> sunucusu içerir. Claude Desktop, VS Code veya MCP Inspector gibi bir
+    istemciyi kişisel anahtarınızla bağlarsanız, asistan sizin adınıza aşı takviminizi okuyabilir, boş saatleri listeleyebilir ve randevu oluşturabilir.
+    Asistan yalnızca <strong>sizin</strong> verilerinize erişir.
+</p>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Kişisel anahtar</h2>
+
+                @if (Model.YeniAnahtar != null)
+                {
+                    <div class="alert alert-success">
+                        Anahtarınız oluşturuldu. <strong>Sadece şimdi gösterilecek</strong>, bir yere kopyalayın:
+                    </div>
+                    <div class="anahtar-kutusu mb-3">@Model.YeniAnahtar</div>
+                }
+                else if (Model.MevcutOnek != null)
+                {
+                    <p>Aktif anahtar: <code>@(Model.MevcutOnek)...</code> (oluşturulma: @Model.OlusturulmaZamani?.ToString("dd.MM.yyyy HH:mm"))</p>
+                    <p class="small text-muted">Güvenlik için anahtarın tamamı saklanmaz; kaybettiyseniz yenisini oluşturun.</p>
+                }
+                else
+                {
+                    <p>Henüz bir anahtarınız yok.</p>
+                }
+
+                <form class="d-inline" asp-action="Olustur" method="post">
+                    <button type="submit" class="btn btn-primary">
+                        @(Model.MevcutOnek == null ? "Anahtar oluştur" : "Yeni anahtar oluştur (eskisi geçersiz olur)")
+                    </button>
+                </form>
+                @if (Model.MevcutOnek != null)
+                {
+                    <form class="d-inline" asp-action="Sil" method="post" onsubmit="return confirm('Anahtar silinsin mi?');">
+                        <button type="submit" class="btn btn-outline-danger">Anahtarı sil</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-body">
+                <h2 class="h5">Sunulan araçlar</h2>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        <tr><td><code>uygun_saatler(hizmetId, tarih)</code></td><td>O gün boş olan hekim ve saatleri listeler</td></tr>
+                        <tr><td><code>asi_takvimi(hayvanAdi)</code></td><td>Geçmiş, yaklaşan ve geciken aşıları döner</td></tr>
+                        <tr><td><code>randevu_olustur(...)</code></td><td>"Bekliyor" durumunda randevu oluşturur (veri yazar); çakışma varsa nedenini açıklar</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Bağlantı bilgileri</h2>
+                <p class="mb-1">Sunucu adresi (Streamable HTTP):</p>
+                <div class="anahtar-kutusu mb-3">@Model.SunucuAdresi</div>
+                <p class="small text-muted">Adres <code>https</code> ile başlıyorsa ve istemci bağlanamazsa, uygulamanın <code>http://localhost:...</code> adresini kullanın.</p>
+
+                <h3 class="h6 mt-3">1) MCP Inspector ile test</h3>
+                <pre class="kod">npx @@modelcontextprotocol/inspector</pre>
+                <p class="small">Açılan sayfada: Transport Type = <strong>Streamable HTTP</strong>, URL = yukarıdaki adres,
+                    Authentication bölümünde Header Name = <code>Authorization</code>, Bearer Token = anahtarınız. Sonra <em>Connect</em> → <em>Tools</em> → <em>List Tools</em>.</p>
+
+                <h3 class="h6 mt-3">2) VS Code (GitHub Copilot Chat, agent modu)</h3>
+                <p class="small mb-1">Proje klasöründe <code>.vscode/mcp.json</code> dosyası:</p>
+                <pre class="kod">{
+  "servers": {
+    "veteriner-klinigi": {
+      "type": "http",
+      "url": "@Model.SunucuAdresi",
+      "headers": { "Authorization": "Bearer @anahtarGoster" }
+    }
+  }
+}</pre>
+
+                <h3 class="h6 mt-3">3) Claude Desktop</h3>
+                <p class="small mb-1"><code>claude_desktop_config.json</code> dosyasına (Node.js gerekir):</p>
+                <pre class="kod">{
+  "mcpServers": {
+    "veteriner-klinigi": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "@Model.SunucuAdresi",
+               "--header", "Authorization: Bearer @anahtarGoster"]
+    }
+  }
+}</pre>
+                <p class="small text-muted mb-0">Örnek soru: <em>"Pamuk'un bir sonraki aşısı ne zaman?"</em></p>
+            </div>
+        </div>
+    </div>
+</div>

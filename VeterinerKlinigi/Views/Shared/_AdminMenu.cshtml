@@ -1,0 +1,12 @@
+@{
+    var aktif = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<div class="list-group mb-3">
+    <a class="list-group-item list-group-item-action @(aktif == "Admin" ? "active" : "")" asp-controller="Admin" asp-action="Index">Panel Ana Sayfa</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Randevular" asp-action="Index">Tüm Randevular</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
+    <a class="list-group-item list-group-item-action" asp-controller="UzmanlikAlanlari" asp-action="Index">Uzmanlık Alanları</a>
+    <a class="list-group-item list-group-item-action" asp-controller="KlinikCalismaSaatleri" asp-action="Index">Çalışma Saatleri</a>
+    <a class="list-group-item list-group-item-action" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlar</a>
+</div>

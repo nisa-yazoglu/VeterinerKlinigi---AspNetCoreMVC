@@ -1,0 +1,47 @@
+@model RandevuDuzenleViewModel
+@{
+    ViewData["Title"] = "Randevu Düzenle";
+}
+
+<h1 class="h3">Randevu Düzenle (#@Model.Id)</h1>
+<p class="text-muted">@Model.HayvanAdi - @Model.HizmetAdi. Hekim veya saat değişirse müsaitlik ve çakışma kuralları yeniden kontrol edilir.</p>
+
+<div class="card" style="max-width: 720px;">
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="VeterinerId" class="form-label"></label>
+                    <select asp-for="VeterinerId" asp-items="Model.VeterinerListesi" class="form-select"></select>
+                    <span asp-validation-for="VeterinerId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BaslangicZamani" class="form-label"></label>
+                    <input asp-for="BaslangicZamani" class="form-control" />
+                    <span asp-validation-for="BaslangicZamani" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Durum" class="form-label"></label>
+                <select asp-for="Durum" asp-items="@GorunumYardimcisi.DurumListesi()" class="form-select"></select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MuayeneNotu" class="form-label"></label>
+                <textarea asp-for="MuayeneNotu" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="MuayeneNotu" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-info" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

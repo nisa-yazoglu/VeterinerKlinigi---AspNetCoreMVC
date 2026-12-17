@@ -1,0 +1,38 @@
+@page
+@model VeterinerKlinigi.Areas.Identity.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h1 class="text-center">Giriş Yap</h1>
+        <form id="account" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger text-center" role="alert"></div>
+            <div class="mb-3">
+                <label for="Input_Email" class="visually-hidden">E-posta</label>
+                <input asp-for="Input.Email" class="form-control form-control-lg" autocomplete="username" placeholder="E-posta adresinizi girin" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label for="Input_Password" class="visually-hidden">Şifre</label>
+                <input asp-for="Input.Password" class="form-control form-control-lg" autocomplete="current-password" placeholder="Şifrenizi girin" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="mb-3 text-center">
+                <label>
+                    <input type="checkbox" asp-for="Input.RememberMe" />
+                    Beni hatırla
+                </label>
+            </div>
+            <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">Giriş Yap</button>
+            <div class="text-center mt-3">
+                <p><a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Yeni hesap oluştur</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

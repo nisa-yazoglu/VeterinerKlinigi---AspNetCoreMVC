@@ -1,0 +1,39 @@
+@model List<KlinikCalismaSaati>
+@{
+    ViewData["Title"] = "Klinik Çalışma Saatleri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Klinik Çalışma Saatleri</h1>
+    <a class="btn btn-success" asp-action="Create">+ Yeni Gün Ekle</a>
+</div>
+
+<p class="text-muted">Listede olmayan günlerde klinik kapalı sayılır ve o günlere randevu alınamaz. Hekim müsaitlikleri de bu saatlerle sınırlanır.</p>
+
+<div class="card" style="max-width: 720px;">
+    <div class="card-body">
+        <table class="table table-striped table-bordered table-hover bg-white align-middle mb-0">
+            <thead class="table-primary">
+                <tr><th>Gün</th><th>Açılış</th><th>Kapanış</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@GorunumYardimcisi.GunAdi(s.Gun)</td>
+                        <td>@s.AcilisSaati.ToString("HH:mm")</td>
+                        <td>@s.KapanisSaati.ToString("HH:mm")</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@s.Id">Düzenle</a>
+                            <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@s.Id">Sil</a>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-muted">Çalışma saati tanımlı değil (şu an saat kısıtı uygulanmıyor).</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

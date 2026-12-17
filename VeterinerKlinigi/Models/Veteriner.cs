@@ -19,7 +19,6 @@ public class Veteriner
     [StringLength(20)]
     public string? Telefon { get; set; }
 
-    // Hekimin sisteme giriş yaptığı hesap (Veteriner rolü)
     public string? KullaniciId { get; set; }
     public IdentityUser? Kullanici { get; set; }
 
@@ -28,6 +27,5 @@ public class Veteriner
     public ICollection<Musaitlik> Musaitlikler { get; set; } = new List<Musaitlik>();
     public ICollection<Randevu> Randevular { get; set; } = new List<Randevu>();
 
-    // Veritabanına yazılmaz, sadece ekranda göstermek için
     public string AdSoyad => $"{Ad} {Soyad}";
 }

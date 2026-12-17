@@ -1,0 +1,19 @@
+@model KlinikCalismaSaati
+
+<div class="mb-3">
+    <label asp-for="Gun" class="form-label"></label>
+    <select asp-for="Gun" asp-items="@GorunumYardimcisi.GunListesi()" class="form-select"></select>
+    <span asp-validation-for="Gun" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-6 mb-3">
+        <label asp-for="AcilisSaati" class="form-label"></label>
+        <input asp-for="AcilisSaati" class="form-control" />
+        <span asp-validation-for="AcilisSaati" class="text-danger"></span>
+    </div>
+    <div class="col-6 mb-3">
+        <label asp-for="KapanisSaati" class="form-label"></label>
+        <input asp-for="KapanisSaati" class="form-control" />
+        <span asp-validation-for="KapanisSaati" class="text-danger"></span>
+    </div>
+</div>

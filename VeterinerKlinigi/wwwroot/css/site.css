@@ -1,31 +1,74 @@
+:root {
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
+    --bs-border-radius-xl: 0;
+    --bs-border-radius-xxl: 0;
+    --bs-border-radius-pill: 0;
+}
+
 html {
-  font-size: 14px;
+    font-size: 15px;
+    position: relative;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    background-color: #f5f7fa;
+    padding-bottom: 40px;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.navbar-brand {
+    font-weight: bold;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+main h1 {
+    color: #0d6efd;
+    margin-bottom: 18px;
+}
+
+main h2 {
+    margin-top: 10px;
+}
+
+.card {
+    margin-bottom: 15px;
+}
+
+.card-header {
+    font-weight: bold;
+}
+
+.card-body h2.h5 {
+    color: #0d6efd;
+}
+
+.saat-tablosu {
+    width: 104%;
+    max-width: 104%;
+}
+
+.anahtar-kutusu {
+    font-family: Consolas, monospace;
+    word-break: break-all;
+    background-color: #fff8dc;
+    border: 1px dashed #b8a04a;
+    padding: 8px 10px;
+}
+
+pre.kod {
+    background-color: #eee;
+    border: 1px solid #ccc;
+    padding: 10px;
+    font-size: 13px;
+}
+
+.validation-summary-valid {
+    display: none;
 }

@@ -1,0 +1,36 @@
+@model List<UzmanlikAlani>
+@{
+    ViewData["Title"] = "Uzmanlık Alanları";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Uzmanlık Alanları</h1>
+    <a class="btn btn-success" asp-action="Create">+ Yeni Uzmanlık Alanı Ekle</a>
+</div>
+
+<div class="card" style="max-width: 720px;">
+    <div class="card-body">
+        <table class="table table-striped table-bordered table-hover bg-white align-middle mb-0">
+            <thead class="table-primary">
+                <tr><th>Uzmanlık</th><th>Hekimler</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@u.Ad</td>
+                        <td class="small">@(string.Join(", ", u.Veterinerler.Select(v => v.AdSoyad)))</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@u.Id">Düzenle</a>
+                            <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@u.Id">Sil</a>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="3" class="text-muted">Henüz uzmanlık alanı yok.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
