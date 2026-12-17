@@ -1,9 +1,8 @@
 # Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
 - **Öğrenci No:** G231210061
-- **Ad Soyad:** ...
-- **Ders Grubu:** ...
-- **GitHub:** https://github.com/nisa-yazoglu/VeterinerKlinigi---AspNetCoreMVC
+- **Ad Soyad:** Nisa Yazoğlı
+- **Ders Grubu:** 2A
 
 ---
 
